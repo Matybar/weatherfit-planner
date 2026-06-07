@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#0f1923"/>
+  <meta name="description" content="Plánuj fyzické aktivity podle počasí. Týdenní plán přizpůsobený tvým cílům."/>
+  <title>WeatherFit</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div id="app">
+    <section id="view-setup" class="view active">
+      <div class="setup-bg">
+        <div class="setup-orb orb1"></div>
+        <div class="setup-orb orb2"></div>
+        <div class="setup-orb orb3"></div>
+      </div>
+      <div class="setup-container">
+        <div class="setup-header">
+          <div class="logo-mark">WF</div>
+          <h1 class="logo-text">WeatherFit</h1>
+          <p class="setup-tagline">Trénuj chytře. Nech počasí pracovat pro tebe.</p>
+        </div>
+ 
+        <div class="setup-steps">
+          <div class="step active" id="step-1">
+            <div class="step-num">01</div>
+            <h2 class="step-title">Jak ti říkají?</h2>
+            <div class="input-group">
+              <input type="text" id="input-name" placeholder="Tvoje jméno" maxlength="30" autocomplete="off"/>
+              <label for="input-name">Jméno</label>
+            </div>
+            <div class="input-row">
+              <div class="input-group half">
+                <input type="number" id="input-weight" placeholder="75" min="30" max="200"/>
+                <label for="input-weight">Váha (kg)</label>
+              </div>
+              <div class="input-group half">
+                <select id="input-fitness">
+                  <option value="beginner">Začátečník</option>
+                  <option value="intermediate" selected>Středně pokročilý</option>
+                  <option value="advanced">Pokročilý</option>
+                </select>
+                <label for="input-fitness">Úroveň fitness</label>
+              </div>
+            </div>
+            <button class="btn-next" onclick="setupNextStep(1)">Pokračovat →</button>
+          </div>
+ 
+          <div class="step" id="step-2">
+            <div class="step-num">02</div>
+            <h2 class="step-title">Tvoje aktivity</h2>
+            <p class="step-hint">Vyber vše, co tě baví</p>
+            <div class="activity-picker" id="activity-picker">
+              <button class="activity-chip" data-id="run" onclick="toggleActivity(this)">
+                <span class="chip-icon">🏃</span><span>Běh</span>
+              </button>
+              <button class="activity-chip" data-id="cycling" onclick="toggleActivity(this)">
+                <span class="chip-icon">🚴</span><span>Kolo</span>
+              </button>
+              <button class="activity-chip" data-id="hiking" onclick="toggleActivity(this)">
+                <span class="chip-icon">🥾</span><span>Turistika</span>
+              </button>
+              <button class="activity-chip" data-id="gym" onclick="toggleActivity(this)">
+                <span class="chip-icon">🏋️</span><span>Posilovna</span>
+              </button>
+              <button class="activity-chip" data-id="walk" onclick="toggleActivity(this)">
+                <span class="chip-icon">🚶</span><span>Chůze</span>
+              </button>
+              <button class="activity-chip" data-id="swimming" onclick="toggleActivity(this)">
+                <span class="chip-icon">🏊</span><span>Plavání</span>
+              </button>
+              <button class="activity-chip" data-id="yoga" onclick="toggleActivity(this)">
+                <span class="chip-icon">🧘</span><span>Jóga</span>
+              </button>
+              <button class="activity-chip" data-id="football" onclick="toggleActivity(this)">
+                <span class="chip-icon">⚽</span><span>Fotbal</span>
+              </button>
+            </div>
+            <button class="btn-next" onclick="setupNextStep(2)">Pokračovat →</button>
+          </div>
+ 
+          <div class="step" id="step-3">
+            <div class="step-num">03</div>
+            <h2 class="step-title">Týdenní cíl</h2>
+            <div class="kcal-target">
+              <div class="kcal-display">
+                <span id="kcal-value">2500</span>
+                <span class="kcal-unit">kcal / týden</span>
+              </div>
+              <input type="range" id="kcal-slider" min="500" max="6000" step="100" value="2500"
+                     oninput="updateKcalDisplay(this.value)"/>
+              <div class="kcal-presets">
+                <button onclick="setKcal(1200)">Lehký <small>1200</small></button>
+                <button onclick="setKcal(2500)">Střední <small>2500</small></button>
+                <button onclick="setKcal(4000)">Intenzivní <small>4000</small></button>
+              </div>
+            </div>
+            <div class="input-group">
+              <input type="text" id="input-city" placeholder="Praha" autocomplete="off"/>
+              <label for="input-city">Město (pro počasí)</label>
+            </div>
+            <button class="btn-primary" onclick="finishSetup()">
+              <span>Vygenerovat plán</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+ 
+        <div class="step-dots">
+          <span class="dot active" data-step="1"></span>
+          <span class="dot" data-step="2"></span>
+          <span class="dot" data-step="3"></span>
+        </div>
+      </div>
+    </section>
+ 
+    <section id="view-dashboard" class="view">
+      <nav class="topnav">
+        <div class="nav-brand">
+          <span class="nav-logo">WF</span>
+          <span class="nav-title">WeatherFit</span>
+        </div>
+        <div class="nav-user" id="nav-user-name"></div>
+        <div class="nav-actions">
+          <button class="nav-btn" onclick="showView('history')" title="Historie">📊</button>
+          <button class="nav-btn" onclick="resetApp()" title="Nastavení">⚙️</button>
+        </div>
+      </nav>
+ 
+      <main class="dashboard">
+        <div class="goal-banner" id="goal-banner">
+          <div class="goal-info">
+            <span class="goal-label">Týdenní cíl</span>
+            <span class="goal-numbers"><span id="goal-actual">0</span> / <span id="goal-target">2500</span> kcal</span>
+          </div>
+          <div class="goal-bar-wrap">
+            <div class="goal-bar-fill" id="goal-bar-fill"></div>
+          </div>
+          <span class="goal-pct" id="goal-pct">0%</span>
+        </div>
+ 
+        <div class="section-header">
+          <h2 class="section-title">Počasí tento týden</h2>
+          <button class="refresh-btn" onclick="refreshPlan()" id="refresh-btn">↻ Obnovit</button>
+        </div>
+        <div class="weather-strip" id="weather-strip">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <span>Načítám předpověď…</span>
+          </div>
+        </div>
+ 
+        <div class="section-header">
+          <h2 class="section-title">Tvůj týdenní plán</h2>
+          <div class="plan-score-badge" id="plan-score-badge"></div>
+        </div>
+        <div class="week-grid" id="week-grid">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <span>Generuji plán…</span>
+          </div>
+        </div>
+ 
+        <div class="stats-row" id="stats-row"></div>
+      </main>
+ 
+      <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()" id="edit-modal">
+          <div class="modal-header">
+            <h3 id="modal-day-title">Úprava aktivity</h3>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="modal-body" id="modal-body"></div>
+          <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal()">Zrušit</button>
+            <button class="btn-primary" onclick="saveEdit()">Uložit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+ 
+    <section id="view-history" class="view">
+      <nav class="topnav">
+        <button class="nav-btn back-btn" onclick="showView('dashboard')">← Zpět</button>
+        <div class="nav-brand">
+          <span class="nav-title">Historie & statistiky</span>
+        </div>
+      </nav>
+      <main class="history-main">
+        <div class="history-content" id="history-content"></div>
+      </main>
+    </section>
+  </div>
+ 
+  <script src="script.js"></script>
+</body>
+</html>
