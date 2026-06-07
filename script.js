@@ -486,3 +486,6 @@ function formatCzechDate(dateStr, short = false) {
         ? `${daysShort[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`
         : `${days[d.getDay()]} (${d.getDate()}.${d.getMonth()+1}.)`;
 }
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js");
+}
