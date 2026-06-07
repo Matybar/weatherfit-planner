@@ -87,4 +87,4 @@ HTML5, CSS3 (Custom Properties, Grid, Flexbox), Vanilla JavaScript ES6+, localSt
 
 ## Autor
 
-Maty – školní projekt, 2. ročník střední školy
+Matyáš Barniak – školní projekt, 2. ročník střední školy
